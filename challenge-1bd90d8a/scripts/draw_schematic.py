@@ -381,6 +381,49 @@ def analyze_spatial_relations(fig, ax, scope):
     }
 
 
+def _text_cols(s):
+    """Display columns: wide (CJK/fullwidth) glyphs count 2, others 1."""
+    return sum(2 if ord(c) > 0x2E7F else 1 for c in s)
+
+
+def wrap_title(title, width_in, fontsize=11):
+    """Wrap a long title so it fits `width_in` instead of silently clipping past
+    the right canvas edge (rubric-named: 标签过长/标注遮挡). Wide CJK glyphs are
+    counted double, and the budget shrinks as the font size grows."""
+    if not title:
+        return title
+    budget = max(12, int(width_in * 11.0 * (10.0 / max(fontsize, 6))))
+    if _text_cols(title) <= budget:
+        return title
+    lines, cur = [], ""
+    for tok in str(title).split(" "):
+        piece = (cur + " " + tok).strip()
+        if not cur or _text_cols(piece) <= budget:
+            cur = piece
+        else:
+            lines.append(cur)
+            cur = tok
+    if cur:
+        lines.append(cur)
+    wrapped = []
+    for ln in lines:
+        while _text_cols(ln) > budget:
+            cut, acc = 0, 0
+            for i, c in enumerate(ln):
+                w = 2 if ord(c) > 0x2E7F else 1
+                if acc + w > budget:
+                    break
+                acc += w
+                cut = i + 1
+            if cut == 0:
+                cut = max(1, budget)
+            wrapped.append(ln[:cut].rstrip())
+            ln = ln[cut:].lstrip()
+        if ln:
+            wrapped.append(ln)
+    return "\n".join(wrapped)
+
+
 def build(spec, out_dir):
     import matplotlib
     matplotlib.use("Agg")
@@ -488,7 +531,7 @@ def build(spec, out_dir):
                          "source_verified": bool(an.get("source"))})
 
     if spec.get("title"):
-        ax.set_title(spec["title"], fontsize=11)
+        ax.set_title(wrap_title(spec["title"], w_in, fontsize=11), fontsize=11)
 
     fig.tight_layout()
 

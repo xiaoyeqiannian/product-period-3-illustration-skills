@@ -40,6 +40,12 @@ flow figures.
 4. **Editable + export triple.** Every figure ships `figure.svg` (editable, text
    kept as text), `figure.png` (300 dpi) and `figure.pdf` (fonts embedded), plus
    `annotation_report.json`.
+5. **Reusable journal style config.** Add a `style` block to the spec — a named
+   template (`generic` / `nature` / `science` / `cell` / `pnas`) plus per-case
+   overrides for font size, line width, colour palette, legend position, spines and
+   dpi — and the renderer applies it and proves "declared == applied" in
+   `annotation_report.style_report` (an unknown template or unrecognized style key
+   is flagged, never silently ignored). See `references/style_templates.md`.
 
 ## When to use
 
